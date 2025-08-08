@@ -11,11 +11,15 @@ const $$ = (sel) => Array.from(document.querySelectorAll(sel))
 // Elements
 const canvas = $('#stars')
 const ctx = canvas.getContext('2d')
+const systemCanvas = $('#system')
+const sctx = systemCanvas.getContext('2d')
 const ringsGroup = $('#rings')
 const ship = $('#ship')
 const engineTrails = $('#engine-trails')
 const cockpit = $('#cockpit')
 const hud = $('#hud')
+const ship3d = $('#ship3d')
+const shipSvg = $('#shipSvg')
 const ui = $('#ui')
 const arrival = $('#arrival')
 const loginBtn = $('#login')
@@ -29,6 +33,9 @@ function resizeCanvas() {
   canvas.width = Math.floor(canvas.clientWidth * dpr)
   canvas.height = Math.floor(canvas.clientHeight * dpr)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  systemCanvas.width = Math.floor(systemCanvas.clientWidth * dpr)
+  systemCanvas.height = Math.floor(systemCanvas.clientHeight * dpr)
+  sctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 }
 window.addEventListener('resize', resizeCanvas)
 resizeCanvas()
@@ -111,6 +118,7 @@ function loop(ts) {
   const dt = Math.min(50, ts - last)
   last = ts
   drawStars(dt)
+  drawSystem(dt)
   requestAnimationFrame(loop)
 }
 requestAnimationFrame(loop)
@@ -156,16 +164,76 @@ function ambientRings() {
   })
   anime({
     targets: '#tunnel',
-    rotateZ: [ -1.2, 1.2 ],
-    translateX: [ '-1%', '1%' ],
-    translateY: [ '1%', '-1%' ],
+    rotateZ: [ -0.5, 0.5 ],
     direction: 'alternate',
-    duration: 8000,
+    duration: 9000,
     easing: 'easeInOutSine',
     loop: true
   })
 }
 ambientRings()
+
+// System (arrival) renderer
+let systemVisible = false
+let systemPlanets = []
+let systemSun = null
+
+function generateSystem() {
+  const w = systemCanvas.clientWidth
+  const h = systemCanvas.clientHeight
+  const cx = w * 0.62
+  const cy = h * 0.42
+  systemSun = {
+    x: cx,
+    y: cy,
+    r: Math.min(w, h) * 0.08,
+    hue: 48 + Math.random()*20
+  }
+  systemPlanets = Array.from({ length: 3 + Math.floor(Math.random()*3) }).map((_, i) => {
+    const angle = Math.random() * Math.PI * 2
+    const dist = (i+1) * Math.min(w,h) * (0.08 + Math.random()*0.08) + systemSun.r*0.9
+    return {
+      x: cx + Math.cos(angle) * dist,
+      y: cy + Math.sin(angle) * dist,
+      r: Math.min(w,h) * (0.018 + Math.random()*0.03),
+      hue: 180 + Math.random()*160,
+      ring: Math.random() < 0.35
+    }
+  })
+}
+
+function drawSystem(dt) {
+  sctx.clearRect(0,0,systemCanvas.clientWidth, systemCanvas.clientHeight)
+  if (!systemVisible) return
+  const w = systemCanvas.clientWidth
+  const h = systemCanvas.clientHeight
+  // Glow sun
+  const grd = sctx.createRadialGradient(systemSun.x, systemSun.y, 0, systemSun.x, systemSun.y, systemSun.r*2.2)
+  grd.addColorStop(0, `hsla(${systemSun.hue},100%,60%,0.9)`)
+  grd.addColorStop(1, 'rgba(255,240,200,0)')
+  sctx.fillStyle = grd
+  sctx.beginPath(); sctx.arc(systemSun.x, systemSun.y, systemSun.r*2.2, 0, Math.PI*2); sctx.fill()
+  // Core sun
+  sctx.fillStyle = `hsl(${systemSun.hue},100%,55%)`
+  sctx.beginPath(); sctx.arc(systemSun.x, systemSun.y, systemSun.r, 0, Math.PI*2); sctx.fill()
+  // Planets
+  for (const p of systemPlanets) {
+    const shade = `hsl(${p.hue},80%,60%)`
+    sctx.fillStyle = shade
+    sctx.beginPath(); sctx.arc(p.x, p.y, p.r, 0, Math.PI*2); sctx.fill()
+    if (p.ring) {
+      sctx.strokeStyle = `hsla(${p.hue},80%,70%,0.8)`
+      sctx.lineWidth = 2
+      sctx.beginPath(); sctx.ellipse(p.x, p.y, p.r*1.6, p.r*0.6, 0.3, 0, Math.PI*2); sctx.stroke()
+    }
+    // Simple terminator
+    const grd2 = sctx.createRadialGradient(p.x- p.r*0.4, p.y- p.r*0.4, 0, p.x, p.y, p.r*1.4)
+    grd2.addColorStop(0, 'rgba(0,0,0,0)')
+    grd2.addColorStop(1, 'rgba(0,0,0,0.5)')
+    sctx.fillStyle = grd2
+    sctx.beginPath(); sctx.arc(p.x, p.y, p.r*1.4, 0, Math.PI*2); sctx.fill()
+  }
+}
 
 // UI helpers
 function setDisabled(isDisabled) {
@@ -214,16 +282,25 @@ function runLoginSequence() {
     complete: () => ui.classList.add('hidden')
   }, '-=120')
 
-  // Ship appears and ascends with 3D-ish tilt
+  // Ship appears in front layer (SVG in HTML) for 3D skew/zip
   tl.add({
-    targets: '#ship',
-    opacity: [0, 1],
-    scale: [0.001, 0.95],
-    translateY: [28, 8],
-    rotate: [-24, 0],
-    duration: 900,
-    easing: 'easeOutExpo',
-  }, '-=200')
+    duration: 0,
+    complete: () => {
+      anime.set('#shipSvg', { opacity: 1, translateX: 0, translateY: 0, rotate: 0, scale: 1 })
+    }
+  })
+  // Fake 3D by skewing/rotating and depth scaling, then zip across
+  tl.add({
+    targets: '#shipSvg',
+    translateX: ['-40vw', '0vw'],
+    translateY: ['8vh', '0vh'],
+    rotate: [-18, 0],
+    scale: [0.6, 1],
+    skewX: [-8, 0],
+    skewY: [6, 0],
+    duration: 700,
+    easing: 'easeOutCubic'
+  }, '-=150')
 
   // Engines ignite and ring acceleration
   tl.add({
@@ -251,19 +328,22 @@ function runLoginSequence() {
   // Warp burst: compress ship into tunnel and vanish
   tl.add({
     targets: '#tunnel',
-    scale: [1, 1.12],
-    duration: 300,
+    scale: [1, 1.08],
+    duration: 260,
     easing: 'easeOutExpo',
   })
   tl.add({
-    targets: '#ship',
-    translateY: [8, -42],
-    scale: [0.95, 0.18],
-    rotate: [0, 10],
+    targets: '#shipSvg',
+    translateX: ['0vw', '42vw'],
+    translateY: ['0vh', '-12vh'],
+    rotate: [0, 12],
+    scale: [1, 0.3],
+    skewX: [0, 10],
+    skewY: [0, -6],
     duration: 520,
     easing: 'easeInCubic',
     complete: () => {
-      anime.set('#ship', { opacity: 0 })
+      anime.set('#shipSvg', { opacity: 0 })
     }
   }, '-=140')
 
@@ -309,6 +389,14 @@ function runLoginSequence() {
     }
   })
   tl.add({
+    duration: 100,
+    complete: () => {
+      // Reveal the destination system
+      systemVisible = true
+      generateSystem()
+    }
+  })
+  tl.add({
     targets: '#hud',
     opacity: [1, 0],
     duration: 400,
@@ -349,10 +437,11 @@ if (resetBtn) {
     // Reset scene
     ui.classList.remove('hidden')
     anime.set('#ui', { opacity: 1, rotateX: 0, rotateY: 0, scale: 1, translateY: 0 })
-    anime.set('#ship', { opacity: 0, scale: 0.001, translateY: 28, rotate: 0 })
+    anime.set('#shipSvg', { opacity: 0, translateX: 0, translateY: 0, rotate: 0, scale: 1, skewX: 0, skewY: 0 })
     anime.set('#engine-trails', { opacity: 0 })
     anime.set('#hud', { opacity: 0 })
     cockpit.hidden = true
+    systemVisible = false
     streakFactor = 0
     setDisabled(false)
     username.focus()

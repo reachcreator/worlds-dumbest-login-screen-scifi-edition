@@ -91,3 +91,17 @@ Goal: Keep the MVP minimal but make the moment-to-moment feel outrageous. The lo
 ### Notes
 - Library: Anime.js via CDN (timelines, stagger, transform animations). No frameworks/build tools.
 - All assets remain inline (SVG/Canvas) to keep single-file deploy simple.
+
+## Sprint 2.1 — Zip ship + destination system
+
+### Scope
+- [x] Ship zips across screen with fake-3D skew/rotate
+- [x] Destination star system rendered on canvas (sun glow + 3–5 planets, occasional rings)
+- [x] Tunnel wobble toned so it never drifts off-screen while idle
+- [x] System appears during travel before arrival overlay
+- [x] Reset hides system and restores idle
+
+### Acceptance
+- [x] Before login, tunnel remains centered and visible at all times
+- [x] Ship motion reads as 3D via skew/rotate/scale and screen-crossing zip
+- [x] Arrival shows a star and planets behind the overlay
