@@ -36,20 +36,68 @@
 
     <g id="rings" stroke="url(#ringGrad)" fill="none" stroke-width="0.3" filter="url(#softGlow)"></g>
 
-    <g id="ship" transform="translate(0,25) scale(0.001)" opacity="0">
-      <!-- Non-infringing, inspired silhouette: a wedge with side nacelles -->
-      <g id="ship-body" fill="#aafaff" stroke="#59f1ff" stroke-width="0.3">
-        <path d="M 0 -16 L 12 8 L 0 12 L -12 8 Z" fill="#94f0ff"/>
-        <path d="M -10 6 L -16 10 L -14 12 L -8 8 Z" fill="#00d0ff"/>
-        <path d="M 10 6 L 16 10 L 14 12 L 8 8 Z" fill="#00d0ff"/>
-        <circle cx="0" cy="-4" r="2" fill="#001d29" stroke="#59f1ff" stroke-width="0.2"/>
+    <g id="ship" transform="translate(0,28) scale(0.001)" opacity="0">
+      <!-- Non-infringing Elite-inspired wedge with nacelles, canopy, plating -->
+      <g id="ship-body" fill="#aafaff" stroke="#59f1ff" stroke-width="0.25">
+        <!-- Primary wedge hull -->
+        <path d="M 0 -18 L 14 6 L 0 13 L -14 6 Z" fill="#9fe8ff"/>
+        <!-- Dorsal plating -->
+        <path d="M 0 -16 L 9 4 L 0 9 L -9 4 Z" fill="#7fe1ff"/>
+        <!-- Ventral shadow -->
+        <path d="M 0 9 L 10 6 L 0 13 L -10 6 Z" fill="#39c8ff" opacity="0.5"/>
+        <!-- Canopy -->
+        <path d="M -3 -8 L 0 -12 L 3 -8 L 2 -3 L -2 -3 Z" fill="#002433" stroke="#7fe1ff" stroke-width="0.2"/>
+        <!-- Port nacelle -->
+        <path d="M -11 5 L -17 9 L -15 12 L -9 8 Z" fill="#00d0ff"/>
+        <!-- Starboard nacelle -->
+        <path d="M 11 5 L 17 9 L 15 12 L 9 8 Z" fill="#00d0ff"/>
+        <!-- Leading edge accents -->
+        <path d="M -8 -2 L 0 -6 L 8 -2" fill="none" stroke="#bff3ff" stroke-width="0.2"/>
       </g>
+      <!-- Engine ports glow -->
+      <g id="engine-ports">
+        <circle cx="-8" cy="9" r="0.9" fill="#00e5ff"/>
+        <circle cx="8" cy="9" r="0.9" fill="#ff00aa"/>
+      </g>
+      <!-- Engine trails (animated) -->
       <g id="engine-trails" opacity="0.0">
         <path d="M -12 8 C -14 16, -10 22, -8 28" stroke="#00e5ff" stroke-width="0.8"/>
         <path d="M 12 8 C 14 16, 10 22, 8 28" stroke="#ff00aa" stroke-width="0.8"/>
       </g>
     </g>
   </svg>
+
+  <div id="cockpit" aria-hidden="true" hidden>
+    <svg id="hud" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="hudStroke" x1="0%" x2="100%">
+          <stop offset="0%" stop-color="#00e5ff"/>
+          <stop offset="100%" stop-color="#ff00aa"/>
+        </linearGradient>
+      </defs>
+      <!-- Horizon grid -->
+      <g id="grid" stroke="url(#hudStroke)" stroke-opacity="0.22" stroke-width="0.2">
+        <line x1="0" y1="50" x2="100" y2="50"/>
+        <line x1="50" y1="0" x2="50" y2="100"/>
+        <line x1="0" y1="70" x2="100" y2="70"/>
+        <line x1="0" y1="30" x2="100" y2="30"/>
+      </g>
+      <!-- Concentric arcs -->
+      <g id="arcs" fill="none" stroke="url(#hudStroke)" stroke-opacity="0.45" stroke-width="0.35">
+        <circle class="arc" cx="50" cy="50" r="20"/>
+        <circle class="arc" cx="50" cy="50" r="28"/>
+        <circle class="arc" cx="50" cy="50" r="36"/>
+      </g>
+      <!-- Reticle -->
+      <g id="reticle" stroke="#cfefff" stroke-opacity="0.8" stroke-width="0.4">
+        <circle cx="50" cy="50" r="3" fill="none"/>
+        <line x1="46" y1="50" x2="48" y2="50"/>
+        <line x1="52" y1="50" x2="54" y2="50"/>
+        <line x1="50" y1="46" x2="50" y2="48"/>
+        <line x1="50" y1="52" x2="50" y2="54"/>
+      </g>
+    </svg>
+  </div>
 
   <div id="ui" role="dialog" aria-label="Slipstream Login">
     <h1>SLIPSTREAM</h1>

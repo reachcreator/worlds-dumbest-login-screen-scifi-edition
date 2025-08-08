@@ -57,3 +57,37 @@ A minimal, single-page, static MVP using Anime.js that puts a login UI at the he
 8) [x] Implement Login timeline choreography
 9) [x] Arrival overlay and reset behavior (for demo)
 10) [ ] Polish and quick QA
+
+---
+
+## Sprint 2 — "World's Dumbest Login" goes full warp
+
+Goal: Keep the MVP minimal but make the moment-to-moment feel outrageous. The login happens centered in a visible, always-on wormhole. On engage the ship (Elite Cobra Mk III–inspired, non-infringing) warps into the tunnel, vanishes, and the camera transitions into an Elite-style cockpit view as we streak through subspace before arriving at a new system.
+
+### Scope (v2 Enhancements)
+- [x] Wormhole persistence: tunnel stays visible at all times; slow orbital wobble
+- [x] Camera/view lag + parallax: stars center follows input with smoothing; subtle auto drift
+- [x] Ship SVG upgrade: sharper wedge hull, nacelles, canopy, plating; 3D tilt during approach
+- [x] Revised warp-in sequence: ship enters, aligns, compresses into tunnel, disappears
+- [x] Cockpit HUD overlay: neon arcs/gridlines; inside-the-wormhole travel phase
+- [x] Maintain tunnel on-screen during warp; keep rings accelerating/rotating
+- [x] Arrival: settle streaks, fade HUD, present arrival overlay; reset path
+
+### Acceptance (v2)
+- [x] Tunnel never disappears between idle, warp-in, cockpit, and arrival
+- [x] Starfield center has noticeable but tasteful follow lag to mouse movement
+- [x] Ship movement feels more 3D (tilt/roll/yaw) and more Elite-inspired without direct copying
+- [x] Cockpit HUD appears after ship vanishes and animates while traveling
+- [x] One-click reset returns to idle with UI visible and inputs enabled
+
+### Implementation Steps (v2)
+1) [x] Add camera center smoothing and mouse parallax to starfield
+2) [x] Upgrade ship SVG geometry and enable 3D-ish transforms
+3) [x] Keep tunnel visible; add continuous subtle rotation/wobble
+4) [x] Rework timeline: ship approach → warp compression → cockpit HUD phase
+5) [x] Arrival state: decelerate streaks; keep tunnel; show overlay; reset hook
+6) [ ] Quick pass on glow/pulse polish and QA
+
+### Notes
+- Library: Anime.js via CDN (timelines, stagger, transform animations). No frameworks/build tools.
+- All assets remain inline (SVG/Canvas) to keep single-file deploy simple.
