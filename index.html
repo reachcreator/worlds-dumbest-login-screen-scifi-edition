@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SLIPSTREAM — Subspace social gateway</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="stars"></canvas>
+
+  <svg id="tunnel" viewBox="-50 -50 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="warpGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#0ff" stop-opacity="0.6"/>
+        <stop offset="60%" stop-color="#00f0ff" stop-opacity="0.15"/>
+        <stop offset="100%" stop-color="#00111a" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="ringGrad" x1="0%" x2="100%">
+        <stop offset="0%" stop-color="#ff00aa"/>
+        <stop offset="100%" stop-color="#00e5ff"/>
+      </linearGradient>
+      <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="0.6" result="blur"/>
+        <feMerge>
+          <feMergeNode in="blur"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+    </defs>
+
+    <circle cx="0" cy="0" r="49" fill="url(#warpGlow)" />
+
+    <g id="rings" stroke="url(#ringGrad)" fill="none" stroke-width="0.3" filter="url(#softGlow)"></g>
+
+    <g id="ship" transform="translate(0,25) scale(0.001)" opacity="0">
+      <!-- Non-infringing, inspired silhouette: a wedge with side nacelles -->
+      <g id="ship-body" fill="#aafaff" stroke="#59f1ff" stroke-width="0.3">
+        <path d="M 0 -16 L 12 8 L 0 12 L -12 8 Z" fill="#94f0ff"/>
+        <path d="M -10 6 L -16 10 L -14 12 L -8 8 Z" fill="#00d0ff"/>
+        <path d="M 10 6 L 16 10 L 14 12 L 8 8 Z" fill="#00d0ff"/>
+        <circle cx="0" cy="-4" r="2" fill="#001d29" stroke="#59f1ff" stroke-width="0.2"/>
+      </g>
+      <g id="engine-trails" opacity="0.0">
+        <path d="M -12 8 C -14 16, -10 22, -8 28" stroke="#00e5ff" stroke-width="0.8"/>
+        <path d="M 12 8 C 14 16, 10 22, 8 28" stroke="#ff00aa" stroke-width="0.8"/>
+      </g>
+    </g>
+  </svg>
+
+  <div id="ui" role="dialog" aria-label="Slipstream Login">
+    <h1>SLIPSTREAM</h1>
+    <p class="tag">Subspace social gateway</p>
+    <label>
+      <span>Callsign</span>
+      <input id="username" type="text" placeholder="e.g. cmdr.nova" autocomplete="username" />
+    </label>
+    <label>
+      <span>Access Code</span>
+      <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
+    </label>
+    <button id="login">Engage</button>
+    <p class="hint">Press Enter to engage</p>
+  </div>
+
+  <div id="arrival" aria-live="polite" hidden>
+    <div class="inner">
+      <h2>ARRIVAL</h2>
+      <p>Welcome aboard, Commander.</p>
+      <button id="reset">Again</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/animejs@3.2.2/lib/anime.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
