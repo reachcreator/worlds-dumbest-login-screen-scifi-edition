@@ -14,12 +14,9 @@ const ctx = canvas.getContext('2d')
 const systemCanvas = $('#system')
 const sctx = systemCanvas.getContext('2d')
 const ringsGroup = $('#rings')
-const ship = $('#ship')
-const engineTrails = $('#engine-trails')
 const cockpit = $('#cockpit')
 const hud = $('#hud')
-const ship3d = $('#ship3d')
-const shipSvg = $('#shipSvg')
+// ship removed
 const ui = $('#ui')
 const arrival = $('#arrival')
 const loginBtn = $('#login')
@@ -272,7 +269,7 @@ function runLoginSequence() {
     duration: 400,
     easing: 'easeOutCubic',
   })
-  // UI fades & tilts out; ship intro
+  // UI fades & tilts out; immediate warp prep
   tl.add({
     targets: '#ui',
     opacity: [1, 0],
@@ -281,31 +278,8 @@ function runLoginSequence() {
     easing: 'easeInOutQuad',
     complete: () => ui.classList.add('hidden')
   }, '-=120')
-
-  // Ship appears in front layer (SVG in HTML) for 3D skew/zip
-  tl.add({
-    duration: 0,
-    complete: () => {
-      anime.set('#shipSvg', { opacity: 1, translateX: 0, translateY: 0, rotate: 0, scale: 1 })
-    }
-  })
-  // Fake 3D by skewing/rotating and depth scaling, then zip across
-  tl.add({
-    targets: '#shipSvg',
-    translateX: ['-40vw', '0vw'],
-    translateY: ['8vh', '0vh'],
-    rotate: [-18, 0],
-    scale: [0.6, 1],
-    skewX: [-8, 0],
-    skewY: [6, 0],
-    duration: 700,
-    easing: 'easeOutCubic'
-  }, '-=150')
-
-  // Engines ignite and ring acceleration
-  tl.add({
-    targets: '#engine-trails', opacity: [0, 1], duration: 400, easing: 'linear'
-  }, '-=500')
+  
+  // Ring acceleration (keep tunnel energetic)
   tl.add({
     targets: '#rings ellipse',
     strokeWidth: [0.3, 0.6],
@@ -325,27 +299,13 @@ function runLoginSequence() {
     }
   }, '-=600')
 
-  // Warp burst: compress ship into tunnel and vanish
+  // Warp burst: tunnel pulse
   tl.add({
     targets: '#tunnel',
     scale: [1, 1.08],
     duration: 260,
     easing: 'easeOutExpo',
   })
-  tl.add({
-    targets: '#shipSvg',
-    translateX: ['0vw', '42vw'],
-    translateY: ['0vh', '-12vh'],
-    rotate: [0, 12],
-    scale: [1, 0.3],
-    skewX: [0, 10],
-    skewY: [0, -6],
-    duration: 520,
-    easing: 'easeInCubic',
-    complete: () => {
-      anime.set('#shipSvg', { opacity: 0 })
-    }
-  }, '-=140')
 
   // Flash / bloom hint via body bg and overlay
   tl.add({
@@ -437,8 +397,7 @@ if (resetBtn) {
     // Reset scene
     ui.classList.remove('hidden')
     anime.set('#ui', { opacity: 1, rotateX: 0, rotateY: 0, scale: 1, translateY: 0 })
-    anime.set('#shipSvg', { opacity: 0, translateX: 0, translateY: 0, rotate: 0, scale: 1, skewX: 0, skewY: 0 })
-    anime.set('#engine-trails', { opacity: 0 })
+    // ship removed
     anime.set('#hud', { opacity: 0 })
     cockpit.hidden = true
     systemVisible = false
